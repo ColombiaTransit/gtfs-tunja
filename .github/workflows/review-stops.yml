@@ -1,0 +1,48 @@
+name: Consolidate Tunja stop candidates
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/review-stops.yml'
+      - 'scripts/review_stops.py'
+      - 'research/avenida-norte-2021-map-candidates.csv'
+      - 'research/municipal-2019-stop-inventory.csv'
+      - 'research/uptc-2024-stop-inventory.csv'
+      - 'research/uptc-2024-satisfaction-stop-inventory.csv'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install shapely==2.1.2 pyproj==3.7.2
+      - uses: actions/download-artifact@v4
+        with:
+          name: tunja-osm-review
+          run-id: 48550478077
+          github-token: ${{ github.token }}
+          path: osm-review
+      - uses: actions/download-artifact@v4
+        with:
+          name: tunja-targeted-geometry-review
+          run-id: 48561535207
+          github-token: ${{ github.token }}
+          path: targeted-review
+      - name: Consolidate source stop records and screen against corrected route geometry
+        run: |
+          python -m py_compile scripts/review_stops.py
+          python scripts/review_stops.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tunja-stop-review
+          path: stop-review/
+          retention-days: 7
+          if-no-files-found: warn
