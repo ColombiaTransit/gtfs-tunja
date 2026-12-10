@@ -1,5 +1,5 @@
 {
-  "status": "review_candidate_not_applied",
+  "status": "approved_for_working_geometry",
   "route": "R23",
   "part": "salida",
   "source": {
@@ -48,5 +48,5 @@
       "max_m": 8.78
     }
   },
-  "decision": "Propose local operator KML substitution only for R23. Do not copy this routing to other routes or change OSM access without current itinerary evidence. No active geometry modification."
+  "decision": "User approved on 2026-12-10. Apply only to R23 in next working geometry build, subject to regression check; retain five other Carrera 10 routes and flag unresolved access. No OSM edits."
 }
