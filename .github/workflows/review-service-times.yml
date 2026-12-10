@@ -1,0 +1,47 @@
+name: Review Tunja service times
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/review-service-times.yml'
+      - 'scripts/review_service_times.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install shapely==2.1.2 pyproj==3.7.2
+      - uses: actions/download-artifact@v4
+        with:
+          name: tunja-source-research
+          run-id: 48547292907
+          github-token: ${{ github.token }}
+          path: tunja-research
+      - uses: actions/download-artifact@v4
+        with:
+          name: tunja-targeted-geometry-review
+          run-id: 48561535207
+          github-token: ${{ github.token }}
+          path: targeted-review
+      - name: Validate operator schedules and estimate route timing
+        env:
+          GRAPHHOPPER_URL: ${{ vars.GRAPHHOPPER_URL }}
+        run: |
+          if [ -n "$GRAPHHOPPER_URL" ]; then echo "::add-mask::$GRAPHHOPPER_URL"; fi
+          python -m py_compile scripts/review_service_times.py
+          python scripts/review_service_times.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tunja-service-review
+          path: service-review/
+          retention-days: 7
+          if-no-files-found: warn
