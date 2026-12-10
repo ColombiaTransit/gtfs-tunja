@@ -1,0 +1,90 @@
+name: Build Tunja editor GTFS
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-editor-gtfs.yml'
+      - 'scripts/generate_gtfs.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  editor-draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install shapely==2.1.2 pyproj==3.7.2 'holidays>=0.80,<1'
+      - uses: actions/download-artifact@v4
+        with:
+          name: tunja-targeted-geometry-review
+          run-id: 48561535207
+          github-token: ${{ github.token }}
+          path: targeted-review
+      - uses: actions/download-artifact@v4
+        with:
+          name: tunja-stop-review
+          run-id: 48584064921
+          github-token: ${{ github.token }}
+          path: stop-review
+      - uses: actions/download-artifact@v4
+        with:
+          name: tunja-service-review
+          run-id: 48586351908
+          github-token: ${{ github.token }}
+          path: service-review
+      - name: Generate provisional GTFS for editor
+        run: |
+          python -m py_compile scripts/generate_gtfs.py
+          python scripts/generate_gtfs.py
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Download pinned MobilityData validator
+        run: |
+          curl -fsSL https://github.com/MobilityData/gtfs-validator/releases/download/v9.0.1/gtfs-validator-9.0.1-cli.jar -o validator.jar
+          echo '59616efa88ea0abe83feb00bc961f925e7ac6ea5629bf5e0ca8a1cc6cc4e2ccb  validator.jar' | sha256sum -c -
+      - name: Validate editor draft
+        run: java -jar validator.jar -i build/gtfs-tunja-editor-draft.zip -o build/validation
+      - name: Summarize validator notices
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from collections import Counter
+          p=Path("build/validation/report.json")
+          if p.exists():
+              data=json.loads(p.read_text())
+              totals=Counter()
+              for n in data.get("notices",[]):
+                  print(n.get("severity"), n.get("code"), n.get("totalNotices",0))
+                  totals[n.get("severity")]+=n.get("totalNotices",0)
+              print("Validator notice totals:",dict(totals))
+              if totals["ERROR"]:
+                  raise SystemExit("Validator errors present")
+          else:
+              raise SystemExit("No validator report")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tunja-editor-gtfs
+          path: |
+            build/gtfs-tunja-editor-draft.zip
+            build/build-summary.json
+            build/pattern-review.csv
+            build/stop-time-provenance.csv
+            build/excluded-unknown-direction-associations.csv
+            build/colombian-holidays.csv
+            build/validation/
+            stop-review/stop-candidates.csv
+            stop-review/source-crosswalk.csv
+            stop-review/possible-duplicates.csv
+          retention-days: 7
+          if-no-files-found: warn
