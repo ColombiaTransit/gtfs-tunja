@@ -1,0 +1,35 @@
+name: Review Tunja operator maps
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/review-operator-maps.yml'
+      - 'scripts/review_operator_maps.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install beautifulsoup4==4.13.4
+      - uses: actions/download-artifact@v4
+        with:
+          name: tunja-source-research
+          run-id: 48547292907
+          github-token: ${{ github.token }}
+          path: tunja-research
+      - run: python scripts/review_operator_maps.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tunja-operator-map-review
+          path: operator-map-review/
+          retention-days: 7
+          if-no-files-found: warn
