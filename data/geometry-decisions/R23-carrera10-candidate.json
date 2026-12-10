@@ -1,0 +1,52 @@
+{
+  "status": "review_candidate_not_applied",
+  "route": "R23",
+  "part": "salida",
+  "source": {
+    "run_id": 48552433704,
+    "artifact_id": 16409435142,
+    "file": "corrected-route-parts.geojson"
+  },
+  "alternative": {
+    "run_id": 48548091173,
+    "artifact_id": 16407280756,
+    "file": "mi-ruta-R23.json",
+    "array_indices_zero_based": [
+      9,
+      10
+    ],
+    "segment_names": [
+      "CAMOL - Calle 25",
+      "Carrera 11 - Avenida Gonzalo Suárez"
+    ]
+  },
+  "splice": {
+    "method": "Project start/end of alternative onto source part in EPSG:32618; retain exact source endpoints and original geometry outside interval; include connectors in audit.",
+    "from_m": 5276.15191745587,
+    "to_m": 7946.331534456208,
+    "original_m": 2670.1796170004086,
+    "candidate_m": 2677.1351380753795,
+    "start_gap_m": 6.329995953295576,
+    "internal_gap_m": 0,
+    "end_gap_m": 0
+  },
+  "audit": {
+    "snapshot_sha256": "0cf3a1b812554971f43c48cede957121c1d4e185e54c4c35603cd5543822744b",
+    "step_m": 20,
+    "whole_part_before": {
+      "length_m": 9381.82,
+      "reverse": 0,
+      "off_network": 3,
+      "p95_m": 7.71,
+      "max_m": 48.16
+    },
+    "whole_part_after": {
+      "length_m": 9388.77,
+      "reverse": 0,
+      "off_network": 0,
+      "p95_m": 6.85,
+      "max_m": 8.78
+    }
+  },
+  "decision": "Propose local operator KML substitution only for R23. Do not copy this routing to other routes or change OSM access without current itinerary evidence. No active geometry modification."
+}
