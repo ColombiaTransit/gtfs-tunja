@@ -1,0 +1,20 @@
+source_id,name,corridor,direction,page,status
+sat24-01,Hugolino,,,24,observed_2024_needs_location_review
+sat24-02,C.C. Viva,Avenida Universitaria,SN,24,observed_2024_needs_location_review
+sat24-03,C.C. Viva,Avenida Universitaria,NS,24,observed_2024_needs_location_review
+sat24-04,Clínica cancerológica,Avenida Universitaria,NS,24,observed_2024_needs_location_review
+sat24-05,C.C. Unicentro,Avenida Universitaria,NS,24,observed_2024_needs_location_review
+sat24-06,C.C. Centro norte,Avenida Norte,SN,24,observed_2024_needs_location_review
+sat24-07,Puente peatonal Santa Inés,Avenida Norte,SN,24,observed_2024_needs_location_review
+sat24-08,Puente peatonal Santa Inés,Avenida Norte,NS,24,observed_2024_needs_location_review
+sat24-09,Puente peatonal UPTC,Avenida Norte,SN,24,observed_2024_needs_location_review
+sat24-10,Puente peatonal UPTC,Avenida Norte,NS,24,observed_2024_needs_location_review
+sat24-11,C.C. La Sexta,Avenida Norte,NS,24,observed_2024_needs_location_review
+sat24-12,Las Nieves,Centro Histórico,SN,24,observed_2024_needs_location_review
+sat24-13,Las Nieves,Centro Histórico,NS,24,observed_2024_needs_location_review
+sat24-14,Parque Pinzón,Centro Histórico,SN,24,observed_2024_needs_location_review
+sat24-15,Parque Pinzón,Centro Histórico,NS,24,observed_2024_needs_location_review
+sat24-16,Colegio el Rosario,Carrera 9,,24,observed_2024_needs_location_review
+sat24-17,Carrera 8va calle 19,Centro Histórico,,24,observed_2024_needs_location_review
+sat24-18,Universidad Santo Tomás,Carrera 12 con Calle 19,,24,observed_2024_needs_location_review
+sat24-19,Lumol,Centro Histórico,,24,observed_2024_needs_location_review
