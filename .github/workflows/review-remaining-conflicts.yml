@@ -1,0 +1,53 @@
+name: Review remaining Tunja geometry conflicts
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/review-remaining-conflicts.yml'
+      - 'scripts/review_remaining_conflicts.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install shapely==2.1.2 pyproj==3.7.2
+      - uses: actions/download-artifact@v4
+        with:
+          name: tunja-osm-review
+          run-id: 48550478077
+          github-token: ${{ github.token }}
+          path: osm-review
+      - uses: actions/download-artifact@v4
+        with:
+          name: tunja-local-geometry-review
+          run-id: 48552433704
+          github-token: ${{ github.token }}
+          path: local-review
+      - uses: actions/download-artifact@v4
+        with:
+          name: tunja-operator-map-review
+          run-id: 48548091173
+          github-token: ${{ github.token }}
+          path: operator-map-review
+      - name: Apply R23 and screen remaining conflicts
+        env:
+          GRAPHHOPPER_URL: ${{ vars.GRAPHHOPPER_URL }}
+        run: |
+          if [ -n "$GRAPHHOPPER_URL" ]; then echo "::add-mask::$GRAPHHOPPER_URL"; fi
+          python -m py_compile scripts/review_remaining_conflicts.py
+          python scripts/review_remaining_conflicts.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tunja-targeted-geometry-review
+          path: targeted-review/
+          retention-days: 7
+          if-no-files-found: warn
