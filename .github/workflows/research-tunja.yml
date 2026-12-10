@@ -1,0 +1,31 @@
+name: Research Tunja route sources
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/research-tunja.yml'
+      - 'scripts/research_tunja.py'
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install beautifulsoup4==4.13.4
+      - name: Inventory public route sources
+        run: |
+          python -m py_compile scripts/research_tunja.py
+          python scripts/research_tunja.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tunja-source-research
+          path: tunja-research/
+          retention-days: 7
+          if-no-files-found: warn
