@@ -1,0 +1,70 @@
+name: Publish Tunja editor prerelease
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-prerelease.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: tunja-editor-prerelease
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: tunja-editor-gtfs
+          run-id: 48587838071
+          github-token: ${{ github.token }}
+          path: validated-editor
+      - name: Check approved editor artifact
+        run: |
+          python - <<'PY'
+          import csv, json, zipfile, io
+          from pathlib import Path
+          p=Path('validated-editor/build')
+          report=json.loads((p/'validation/report.json').read_text())
+          assert not any(n.get('severity')=='ERROR' for n in report['notices'])
+          with zipfile.ZipFile(p/'gtfs-tunja-editor-draft.zip') as z:
+              assert z.testzip() is None
+              tables={name:list(csv.DictReader(io.StringIO(z.read(name+'.txt').decode('utf-8-sig')))) for name in ['routes','agency','stops','trips','frequencies','stop_times','shapes']}
+              assert {r['route_id'] for r in tables['routes']}=={f'R{i}' for i in range(1,27)}
+              assert [len(tables[k]) for k in ['agency','stops','trips','frequencies','stop_times','shapes']]==[1,92,48,48,986,13847]
+              assert all(r['continuous_pickup']==r['continuous_drop_off']=='1' for r in tables['routes'])
+              assert all(t['pickup_type']==t['drop_off_type']=='1' for t in tables['stop_times'] if t['stop_id'].startswith('anchor-'))
+              assert {t['route_id'] for t in tables['trips'] if t['service_id']=='sun_holiday'}=={f'R{i}' for i in range(1,27)}-{'R7','R12','R14','R25'}
+          PY
+          cp validated-editor/build/gtfs-tunja-editor-draft.zip gtfs-tunja.zip
+          sha256sum gtfs-tunja.zip > gtfs-tunja.zip.sha256
+      - name: Publish versioned prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v0.1.0
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite versioned assets."
+            exit 0
+          fi
+          cat > release-notes.md <<'EOF'
+          First provisional editor GTFS for Tunja, Boyacá, Colombia.
+
+          - 26 Mi Ruta route candidates, 26 circuit shapes, 48 frequency trip templates.
+          - 40 provisional boarding locations and 52 technical nonboarding anchors.
+          - Published headways and operating windows; estimated travel times calibrated from historical municipal data and GraphHopper.
+          - Colombian holiday calendar through December 31, 2027.
+          - Sunday/holiday headways unknown for R7, R12, R14 and R25; no templates for those services in this draft.
+          - MobilityData validator 9.0.1: 0 errors, 16 warnings (11 stops too close, 4 mixed-case notices, 1 missing feed contact).
+
+          **For editor review only. Not a verified passenger timetable.** Stop locations and service assignments are provisional and incomplete. No continuous pickup. Circuit dispatch, final departure semantics, current runtimes, unresolved geometry conflicts, R19 service scope and source reuse clearance remain subject to review. OpenStreetMap contributors (ODbL).
+
+          Source build: https://github.com/ColombiaTransit/gtfs-tunja/actions/runs/48587838071
+          Research: https://github.com/ColombiaTransit/gtfs-tunja/blob/main/research/editor-draft-policy.md
+          EOF
+          gh release create "$TAG" gtfs-tunja.zip gtfs-tunja.zip.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Tunja GTFS v0.1.0 – editor prerelease" --notes-file release-notes.md --prerelease --latest=false
