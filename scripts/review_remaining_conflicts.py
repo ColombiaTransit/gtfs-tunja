@@ -33,7 +33,11 @@ def main():
     if decision["status"]!="approved_for_working_geometry":raise ValueError("R23 approval absent")
     kml=json.loads(Path("operator-map-review/mi-ruta-R23.json").read_text())
     segments=[kml[i] for i in decision["alternative"]["array_indices_zero_based"]]
-    if [x["name"] for x in segments]!=decision["alternative"]["segment_names"] or any(x["kind"]!="LineString" for x in segments):raise ValueError("KML source changed")
+    # KML labels can contain line breaks; compare normalized whitespace only.
+    names=[" ".join(x["name"].split()) for x in segments]
+    expected=[" ".join(x.split()) for x in decision["alternative"]["segment_names"]]
+    if names!=expected or any(x["kind"]!="LineString" for x in segments):
+        raise ValueError(f"KML source changed: expected {expected!r}, found {names!r}")
     alt=transform(PROJ,LineString([p for x in segments for p in x["coordinates"]]))
     attempts=[];features=[];reviews=[];summary=[];r23_applied=False
     for f in fs:
