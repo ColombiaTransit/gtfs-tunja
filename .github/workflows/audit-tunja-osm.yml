@@ -1,0 +1,51 @@
+name: Audit Tunja routes and stops with Overpass
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/audit-tunja-osm.yml'
+      - 'scripts/audit_tunja_osm.py'
+      - 'scripts/osm_helpers.py'
+      - 'data/geometry-decisions/**'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install shapely==2.1.2 pyproj==3.7.2
+      - uses: actions/download-artifact@v4
+        with:
+          name: tunja-source-research
+          run-id: 48547292907
+          github-token: ${{ github.token }}
+          path: tunja-research
+      - uses: actions/download-artifact@v4
+        with:
+          name: tunja-operator-map-review
+          run-id: 48548091173
+          github-token: ${{ github.token }}
+          path: operator-map-review
+      - name: Screen both geometry sources and inventory stop candidates
+        env:
+          API_OVERPASS: ${{ vars.API_OVERPASS }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: |
+          if [ -n "$API_OVERPASS" ]; then echo "::add-mask::$API_OVERPASS"; fi
+          python -m py_compile scripts/audit_tunja_osm.py
+          python scripts/audit_tunja_osm.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tunja-osm-review
+          path: osm-review/
+          retention-days: 7
+          if-no-files-found: warn
