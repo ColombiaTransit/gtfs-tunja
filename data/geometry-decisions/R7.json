@@ -1,0 +1,53 @@
+{
+  "route_id": "R7",
+  "decision_date": "2026-12-10",
+  "status": "approved_working_geometry",
+  "selected": {
+    "source": "firebase",
+    "run_id": 48547292907,
+    "artifact_id": 16405034651,
+    "file": "firebase-routes.raw.json",
+    "sha256": "a3bfc32162f6402a9e421d643f96b8c0a4cb710747959c4414c9dde867c73571",
+    "source_key": "7",
+    "route_name": "Ruta 7",
+    "parts": [
+      "salida",
+      "llegada"
+    ],
+    "length_m": 20024.27,
+    "join_m": 5.73,
+    "closure_m": 3.12,
+    "invalid_entries": {
+      "salida": 27,
+      "llegada": 6
+    },
+    "valid_points": {
+      "salida": 294,
+      "llegada": 320
+    },
+    "policy": "Preserve all valid coordinates in original order and both directional arrays. No map matching or insertion in this decision. Check gaps left by invalid entries during road audit."
+  },
+  "held_out": {
+    "source": "mi-ruta-kml",
+    "run_id": 48548091173,
+    "artifact_id": 16407280756,
+    "file": "mi-ruta-R7.kml-or-kmz",
+    "sha256": "bf4ddd3a472a8e53f6a1471415da4cb8628bb65de64a726d159e369d2b079fb9",
+    "line_segment_indices_zero_based": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "length_m": 3235.56,
+    "status": "research_only_do_not_splice",
+    "reason": "Pinos de Oriente extension not supported by the matching current operator text."
+  },
+  "limitations": [
+    "Approved source choice is not independent confirmation of current route operation.",
+    "Sunday/holiday frequency is unknown.",
+    "No GTFS or stop assignment yet. Source artifacts expire 2026-12-17."
+  ]
+}
