@@ -149,6 +149,23 @@ def main():
                 id=typ+"-"+str(i).zfill(2);add(id,n,d,notes="Unlocated source record; do not infer position");link(sid,id,"unlocated_record")
     for i,id in [(1,"centro-cr12-c19"),(2,"centro-cr12-c20"),(4,"centro-cr11-c19"),(5,"viva-ns")]:
         sid="plan24-"+str(i);source(sid,candidates[id]["name"],"Gomez Palacios 2024",38 if i!=5 else 41);link(sid,id,"plan_site_review")
+    # Resolve additional documented sites using direction-specific road references.
+    # These are AREA estimates, never assumed mirrored boarding positions.
+    for id,n,d,lon,lat,road,ref,note,limit in [
+        ("santaines-ns","Puente Santa Inés","NS",-73.352152,5.551678,"Avenida Norte","Gomez/Sierra 2024 table2; 2021 SN map; OSM bridge area","Separate 2024 north-south observation; projected near bridge, exact stop may have moved",40),
+        ("las-nieves-ns","Las Nieves","NS",-73.360173,5.538327,"Avenida Maldonado","Gomez/Sierra 2024 table2; Gomez Palacios 2024 fig16 SN survey","Separate north-south observation near Calle 26; source SN GPS is only a locality reference",40),
+        ("municipal2019-12","Frente a Bavaria","NS",-73.347941,5.561765,"Avenida Norte","2019 p34 Frente a Bavaria NS; 2021 map Bavaria SN","Opposite carriageway area estimate; no exact location established",40),
+        ("centronorte-sn","C.C. Centro Norte","SN",-73.350601,5.5563606,"Avenida Norte","Gomez/Sierra 2024 table2; OSM node 3418137088","Distinct SN stop observation; OSM node is only a locality reference, not merged",40)]:
+        landmark(id,n,d,lon,lat,road,ref,note,limit)
+    # Calle 49-50 is a named stop in the 2024 matrix, but no side is recorded.
+    aa=inter("Avenida Norte","Calle 49");bb=inter("Avenida Norte","Calle 50")
+    if aa and bb:
+        for i,g,t,p in aa:
+            same=[q for j,h,u,q in bb if i==j and 30<=p.distance(q)<=250]
+            if same:
+                mid=g.interpolate((g.project(p)+g.project(same[0]))/2)
+                add("uptc2024-17","Av Norte Calle 49-50","",mid,"block_midpoint_road_axis","area_estimate","2024 matrix, direction unknown; chosen mapped carriageway is a reference only",i,"Gomez Palacios 2024 p28 fig17")
+                break
     assert len(source_records)==98
     # OSM platforms kept separate; stations and regional stops are not city boarding points.
     for r in read("osm-review/osm_stops.csv"):
