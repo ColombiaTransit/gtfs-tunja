@@ -12,3 +12,7 @@ Mi Ruta and Transportes Hunza published R7 description matches Firebase sitios: 
 - From Calle 2 / Los Hongos through central streets and Avenida Norte many KML segments coincide with Firebase llegada. Near Estancia del Roble the sources differ locally and the KML ends about 56m from Firebase llegada endpoint. Do not equate return marker with northern end.
 
 Decision proposal: preserve complete Firebase R7 as working route candidate because it follows the published route summary and has both legs. Keep the extra Pinos–Florida KML section separate pending decree, operator or other current evidence. No automatic splice, route change, stop assignment or new GTFS. Source agreement may reflect shared provenance, not independent observations. Sunday operation/headway remains unresolved.
+
+## Accepted source decision
+
+User approved retaining Firebase R7 on 2026-12-10. Machine-readable selection: [data/geometry-decisions/R7.json](../data/geometry-decisions/R7.json). Verified exact source snapshot SHA256 a3bfc32162f6402a9e421d643f96b8c0a4cb710747959c4414c9dde867c73571, key 7. Salida has 294 valid coordinate pairs out of 321 entries; llegada 320 out of 326. Valid-pair line lengths total 20024.27m in UTM 18N; inter-leg gap 5.73m, closure 3.12m. Preserve original coordinate order, inspect gaps left by invalid entries during road audit. The first six KML LineStrings (3235.56m) are explicitly held out, not automatically appended. No GTFS, new stops or road geometry correction performed. Source snapshots remain short-lived artifacts.
