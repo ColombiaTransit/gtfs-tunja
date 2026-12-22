@@ -1,0 +1,51 @@
+name: Temporary export
+on:
+  push:
+    branches: [release/stable-feed]
+    paths: ['.github/workflows/tmp-export.yml']
+permissions:
+  contents: read
+jobs:
+  decree:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-spa poppler-utils >/dev/null
+          curl -sSL --fail --retry 3 --max-time 200 -A 'Mozilla/5.0' -o d.pdf https://alcaldiatunja.micolombiadigital.gov.co/sites/alcaldiatunja/content/files/002497/124842_decreto_no_0086_de_28abr2026.pdf
+          sha256sum d.pdf; pdfinfo d.pdf | head -20
+          pdftoppm -r 200 -gray d.pdf p
+          ls p-*.pgm | xargs -P4 -I{} sh -c 'tesseract {} {} -l spa --psm 4 >/dev/null 2>&1'
+          python3 - <<'PY'
+          import glob,lzma,base64
+          x='\n'.join(f'##### {f}\n'+open(f).read() for f in sorted(glob.glob('p-*.txt'))).encode()
+          t=base64.b64encode(lzma.compress(x,preset=9)).decode();print('LEN',len(x),len(t))
+          for i in range(0,len(t),4000):print('B64:'+t[i:i+4000])
+          PY
+  osm:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          OVERPASS_URL: ${{ secrets.OVERPASS_URL || vars.OVERPASS_URL || vars.API_OVERPASS }}
+        run: |
+          url="${OVERPASS_URL%/}"; case "$url" in */interpreter) ;; *) url="$url/interpreter";; esac
+          bbox="5.43,-73.45,5.62,-73.30"
+          printf '[out:json][timeout:170];way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service|road|pedestrian|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link)$"](%s);out geom;' "$bbox" > q1
+          printf '[out:json][timeout:120];(nwr["place"]["name"](%s);nwr["highway"="bus_stop"](%s);nwr["public_transport"="platform"](%s);nwr["name"]["amenity"](%s);nwr["name"]["shop"~"mall|supermarket"](%s);nwr["name"]["leisure"~"stadium|park"](%s);nwr["name"]["landuse"="residential"](%s););out center;' "$bbox" "$bbox" "$bbox" "$bbox" "$bbox" "$bbox" "$bbox" > q2
+          for i in 1 2; do curl -sS --fail-with-body --retry 2 --max-time 200 --data-urlencode "data@q$i" "$url" -o o$i.json; done
+          python3 - <<'PY'
+          import json,lzma,base64
+          a,b=(json.load(open(f'o{i}.json')) for i in (1,2));assert not a.get('remark')
+          r=[]
+          for e in a['elements']:
+              t=e['tags'];h=t['highway']
+              if h=='service' and t.get('access') in('private','no'):continue
+              o=t.get('oneway','');o=-1 if o=='-1' else 1 if o in('yes','1','true') or t.get('junction')=='roundabout' or h=='motorway' else 0
+              g=[[round(p['lat']*1e5),round(p['lon']*1e5)] for p in e['geometry']]
+              d=[g[0]]+[[y[0]-x[0],y[1]-x[1]] for x,y in zip(g,g[1:])]
+              r.append([h,o,t.get('name',''),0,0,[c for p in d for c in p]])
+          s=[[e['type'],e['id'],*[round(e.get('center',e)[k],6) for k in ('lat','lon')],{k:v for k,v in e['tags'].items() if k in('name','highway','place','public_transport','amenity','shop','leisure','landuse')}] for e in b['elements'] if 'lat' in e or 'center' in e]
+          x=json.dumps([r,s],separators=(',',':')).encode()
+          t=base64.b64encode(lzma.compress(x,preset=9)).decode()
+          print('LEN',len(r),len(s),len(t))
+          for i in range(0,len(t),4000):print('B64:'+t[i:i+4000])
+          PY
