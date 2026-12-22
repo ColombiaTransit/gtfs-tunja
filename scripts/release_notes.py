@@ -47,7 +47,8 @@ Valid from {day(info['feed_start_date'])} to {day(info['feed_end_date'])}. {len(
 ## Assumptions
 
 - **Decree before website:** where the two differ, the feed follows the decree. The website still shows older courses and shorter weekday headways. No confirmation was found that every change already runs in practice.
-- **Changed lines:** routes 7, 8, 12, 14, 16, 18 and 21 were partly redrawn along the streets named in the decree. Route 16 now runs from Parque Industrial de Oriente to Calle 64; the position of its first stop is an estimate.
+- **Changed lines:** routes 1, 7, 8, 12, 14, 16, 18 and 21 were partly redrawn along the streets named in the decree.
+- **Route 16 is the most uncertain.** The decree lets it run from Parque Industrial de Oriente to Calle 64, but the map of Mi Ruta still shows the old course between Asís and La Florida. The position of the first stop is an estimate.
 - **Carrera 10:** the maps of routes 9, 10, 15, 17 and 24 use Carrera 10 in the centre. The feed uses the streets in the decree: Carrera 9 for route 17 and Carrera 11 for the others.
 - **Bus stops:** {known} of the {total} stops come from stop studies of 2021 and 2024 or OpenStreetMap. The others were placed near street crossings, about every 350 metres in the city and further apart on rural roads.
 - **Saturday:** same headways as on weekdays, as Mi Ruta publishes. The decree says service can vary.
